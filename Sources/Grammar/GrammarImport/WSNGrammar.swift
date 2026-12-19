@@ -65,16 +65,6 @@ extension Grammar {
     ///   - grammarString: String describing the grammar in WSN
     ///   - start: Start non-terminal
     public init(wsn string: String, start: String) throws {
-        let parser = GrammarParser(grammar: string)
-        let syntaxTree: BnfExpression = parser.parse()
-
-        // Convert to Flat Productions
-        let converter = StandardNotation()
-        let (productions, nonTerminals, _, _, tokens) = converter.rewriteToStandardNotation(syntax: syntaxTree)
-
-        self.init(productions: productions, start: NonTerminal(name: start), lexicalTokens: tokens)
-        self.syntaxTree = syntaxTree
-        self.generatedNonTerminals = nonTerminals
-        self.lexicalSpecification = parser.lexicalSpecification
+        self = try Grammar.compile(source: string, start: start)
     }
 }

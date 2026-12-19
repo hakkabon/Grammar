@@ -53,17 +53,6 @@ extension Grammar {
     ///   - string: String describing the grammar in BNF notation
     ///   - start: Start non-terminal
     public init(bnf string: String, start: String) throws {
-        let parser = GrammarParser(grammar: string)
-        let syntaxTree: BnfExpression = parser.parse()
-
-        // Convert to Flat Productions
-        let converter = StandardNotation()
-        let (productions, nonTerminals, _, _, tokens) = converter.rewriteToStandardNotation(syntax: syntaxTree)
-        // define all terminals with their corresponding lexical definitions
-        
-        self.init(productions: productions, start: NonTerminal(name: start), lexicalTokens: tokens)
-        self.syntaxTree = syntaxTree
-        self.generatedNonTerminals = nonTerminals
-        self.lexicalSpecification = parser.lexicalSpecification
+        self = try Grammar.compile(source: string, start: start)
     }
 }

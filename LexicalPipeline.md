@@ -50,3 +50,27 @@ be documented as a missing shared capability and covered by differential tests.
 
 PL/0 is the reference conformance fixture for this rule. New kits, including
 Pascal, should begin with the same pipeline.
+
+
+## Compiling a language kit's grammar source
+
+Use `try Grammar.compile(source: text)` for the shared grammar notation. This
+runs `GrammarParser`, rejects its positioned diagnostics, and lowers EBNF once
+through `StandardNotation`. The returned `Grammar` retains the syntax tree,
+ordered productions, generated nonterminals, lexical declarations and matcher
+map. The `gen`, `bnf`, `ebnf` and `wsn` import initializers delegate to this checked
+path; malformed input now throws `GrammarSourceCompilationError` instead of
+returning a recovered partial grammar. Compilation does not print diagnostics:
+clients decide how to show the error's structured `diagnostics`.
+
+When projecting terminals into a kit's token vocabulary, use
+`grammar.significantTokenName(for: terminal)`. It excludes trivia and resolves
+identical matcher aliases by lexical priority and then declaration order (the
+lexer's precedence), rather than dictionary order. A literal without a significant
+declaration returns `nil`; whether such literals are allowed is the consumer's policy.
+
+PL/0 and Pascal use this pipeline. Each kit still owns its artifact identity,
+production IDs and language-specific validation. PL/0 checks its typed token and
+nonterminal bindings; Pascal checks that all significant token declarations are
+used. Grammar does not import either kit or any editor/parser engine. This keeps
+notation changes in one place without adding another language-tooling abstraction.

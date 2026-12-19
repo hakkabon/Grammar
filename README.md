@@ -38,6 +38,8 @@ The `Grammar` struct captures all four components and provides a rich API for wo
 Language grammar files may also carry an ordered `LexicalSpecification` in a
 readable `lexical { ... }` block. The same artifact drives Lexer's batch and
 incremental scanners; see [Grammar and lexical pipeline](LexicalPipeline.md).
+Language kits compile these sources with `try Grammar.compile(source: text)`;
+this checked path retains lexical metadata and rejects positioned parser diagnostics.
 
 ```swift
 // Build a grammar in code
