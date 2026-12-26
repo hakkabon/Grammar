@@ -74,3 +74,36 @@ production IDs and language-specific validation. PL/0 checks its typed token and
 nonterminal bindings; Pascal checks that all significant token declarations are
 used. Grammar does not import either kit or any editor/parser engine. This keeps
 notation changes in one place without adding another language-tooling abstraction.
+
+## Token-name parser configuration
+
+After checked source compilation, `try grammar.tokenNameGrammar()` creates an
+immutable `TokenNameGrammar`. Its terminal values are lexical rule **names**
+(`IDENTIFIER`, `PLUS`), rather than matcher values (`/[a-z]+/`, `"+"`). Use it
+when the parser consumes an already-classified token stream:
+
+```swift
+let compiled = try Grammar.compile(source: source)
+let configuration = try compiled.tokenNameGrammar()
+let runtime = configuration.runtimeGrammar()
+```
+
+The projection retains production order, duplicate productions, empty RHSs,
+start symbol and generated nonterminal names. IDs use the existing kit convention
+`p<zero-based ordinal>:<goal>`. Lexical aliases resolve through
+`significantTokenName(for:)`: priority first, then declaration order. An unbound
+terminal or an unlowered metasymbol throws `TokenNameProjectionError` carrying
+the production and original symbol; the projection never invents token names.
+
+`runtimeGrammar()` materializes a fresh mutable Grammar with token-name string
+terminals and no matcher dictionary, matching the existing PL/0 and Pascal
+runtime convention. It does not reparse the source or perform normalization.
+Lexical specifications, generated-nonterminal metadata, source fingerprints and
+language validation stay on their existing artifacts. This deliberately small
+configuration is separate from matcher-based `GrammarNormalizedModel` analysis.
+
+PL/0 retains typed binding validation and a computed typed production view.
+Pascal retains unused-significant-token validation and exposes its production
+and symbol spellings as aliases to `TokenNameProduction` and `TokenNameSymbol`.
+Both kits store this configuration once and use its shared runtime conversion;
+neither maintains its own reverse conversion from compatibility productions.

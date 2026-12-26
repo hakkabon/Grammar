@@ -40,6 +40,8 @@ readable `lexical { ... }` block. The same artifact drives Lexer's batch and
 incremental scanners; see [Grammar and lexical pipeline](LexicalPipeline.md).
 Language kits compile these sources with `try Grammar.compile(source: text)`;
 this checked path retains lexical metadata and rejects positioned parser diagnostics.
+`try grammar.tokenNameGrammar()` then supplies shared token-name productions and
+a fresh parser runtime via `runtimeGrammar()`; kit-specific validation stays local.
 
 ```swift
 // Build a grammar in code
