@@ -20,6 +20,14 @@ public enum LexicalMatcher: Codable, Hashable, Sendable {
     case lineComment(String)
     case blockComment(open: String, close: String)
 
+    /// The single literal spelling as authored, with its original casing.
+    public var authoredSpelling: String? {
+        switch self {
+        case .literal(let text), .caseInsensitiveLiteral(let text): return text
+        default: return nil
+        }
+    }
+
     public var displaySource: String {
         switch self {
         case .literal(let value): return "\"\(value)\""
